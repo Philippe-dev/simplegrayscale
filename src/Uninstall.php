@@ -1,4 +1,5 @@
 <?php
+
 /*
  * @brief Simple Grayscale, a theme for Dotclear 2
  *
@@ -7,7 +8,6 @@
  *
  * @author Start Bootstrap and Philippe aka amalgame
  *
- * @copyright Philippe Hénaff philippe@dissitou.org
  * @copyright GPL-2.0
  */
 

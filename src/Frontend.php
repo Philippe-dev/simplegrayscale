@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @brief Simple Grayscale, a theme for Dotclear 2
  *
@@ -7,7 +8,6 @@
  *
  * @author Start Bootstrap and Philippe aka amalgame
  *
- * @copyright Philippe Hénaff philippe@dissitou.org
  * @copyright GPL-2.0
  */
 declare(strict_types=1);
@@ -23,7 +23,7 @@ use Dotclear\Helper\Network\Http;
 class Frontend
 {
     use TraitProcess;
-    
+
     public static function init(): bool
     {
         return self::status(My::checkContext(My::FRONTEND));
@@ -49,7 +49,7 @@ class Frontend
 
     public static function publicHeadContent()
     {
-        $sb = App::blog()->settings->themes->get(App::blog()->settings->system->theme . '_behavior');
+        $sb = App::blog()->settings()->get('themes')->get(App::blog()->settings()->get('system')->get('theme') . '_behavior');
         $sb = $sb ? (unserialize($sb) ?: []) : [];
 
         if (!is_array($sb)) {
@@ -64,7 +64,7 @@ class Frontend
             $sb['use-featuredMedia'] = 0;
         }
 
-        $si = App::blog()->settings->themes->get(App::blog()->settings->system->theme . '_images');
+        $si = App::blog()->settings()->get('themes')->get(App::blog()->settings()->get('system')->get('theme') . '_images');
         $si = $si ? (unserialize($si) ?: []) : [];
 
         if (!is_array($si)) {
@@ -100,12 +100,25 @@ class Frontend
             }
         }
 
+        $default_image_url = App::blog()->getQmarkURL() . 'tf=/img/intro-bg.jpg';
+
+        if (is_array($si) && isset($si['default-image-url']) && is_string($si['default-image-url']) && $si['default-image-url'] !== '') {
+            $scheme = is_string($scheme = parse_url($si['default-image-url'], PHP_URL_SCHEME)) ? $scheme : '';
+            if ($scheme !== '') {
+                $img_url = $si['default-image-url'];
+            } else {
+                $img_url = $default_image_url;
+            }
+        } else {
+            $img_url = $default_image_url;
+        }
+
         $rs = '<style>';
         if ($sb['use-featuredMedia'] && !empty($featuredImageUrl)) {
             $rs .= '.intro { background-image: url("' . $featuredImageUrl . '"); }';
         } else {
             if ($sb['default-image']) {
-                $rs .= '.intro { background-image: url("' . $si['default-image-url'] . '"); }';
+                $rs .= '.intro { background-image: url("' . $img_url . '"); }';
             } else {
                 for ($i = 0; $i < 6; $i++) {
                     $rs .= '.intro.round' . $i . ' {' .
@@ -123,7 +136,7 @@ class Frontend
     public static function publicFooterContent()
     {
         # Settings
-        $sb = App::blog()->settings->themes->get(App::blog()->settings->system->theme . '_behavior');
+        $sb = App::blog()->settings()->get('themes')->get(App::blog()->settings()->get('system')->get('theme') . '_behavior');
         $sb = $sb ? (unserialize($sb) ?: []) : [];
 
         if (!is_array($sb)) {
@@ -148,7 +161,7 @@ class Frontend
 
     public static function simpleGrayscaleSimpleMenu(ArrayObject $attr): string
     {
-        if (!(bool) App::blog()->settings->system->simpleMenu_active) {
+        if (!(bool) App::blog()->settings()->get('system')->get('simpleMenu_active')) {
             return '';
         }
 
@@ -171,11 +184,12 @@ class Frontend
     {
         $ret = '';
 
-        if (!(bool) App::blog()->settings->system->simpleMenu_active) {
-            return $ret;
+        if (!(bool) App::blog()->settings()->get('system')->get('simpleMenu_active')) {
+            return '';
         }
 
-        $menu = App::blog()->settings->system->simpleMenu;
+        $menu = App::blog()->settings()->get('system')->get('simpleMenu');
+
         if (is_array($menu)) {
             // Current relative URL
             $url     = $_SERVER['REQUEST_URI'];
@@ -264,16 +278,16 @@ class Frontend
         return $ret;
     }
 
-     public static function simpleGrayscaleSocialLinks($attr)
-     {
-         return '<?php echo ' . self::class . '::simpleGrayscaleSocialLinksHelper(); ?>';
-     }
+    public static function simpleGrayscaleSocialLinks($attr)
+    {
+        return '<?php echo ' . self::class . '::simpleGrayscaleSocialLinksHelper(); ?>';
+    }
     public static function simpleGrayscaleSocialLinksHelper()
     {
         # Social media links
         $res = '';
 
-        $style = App::blog()->settings->themes->get(App::blog()->settings->system->theme . '_stickers');
+        $style = App::blog()->settings()->get('themes')->get(App::blog()->settings()->get('system')->get('theme') . '_stickers');
 
         if ($style === null) {
             $default = true;

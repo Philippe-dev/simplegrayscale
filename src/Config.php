@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @brief Simple Grayscale, a theme for Dotclear 2
  *
@@ -7,7 +8,6 @@
  *
  * @author Start Bootstrap and Philippe aka amalgame
  *
- * @copyright Philippe Hénaff philippe@dissitou.org
  * @copyright GPL-2.0
  */
 declare(strict_types=1);
@@ -53,13 +53,13 @@ class Config
 
         My::l10n('admin');
 
-        App::backend()->standalone_config = (bool) App::themes()->moduleInfo(App::blog()->settings->system->theme, 'standalone_config');
+        App::backend()->standalone_config = (bool) App::themes()->moduleInfo(App::blog()->settings()->get('system')->get('theme'), 'standalone_config');
 
         // Load contextual help
         App::themes()->loadModuleL10Nresources(My::id(), App::lang()->getLang());
 
         # random or default image behavior
-        $behavior = App::blog()->settings->themes->get(App::blog()->settings->system->theme . '_behavior');
+        $behavior = App::blog()->settings()->get('themes')->get(App::blog()->settings()->get('system')->get('theme') . '_behavior');
         $behavior = $behavior ? (unserialize($behavior) ?: []) : [];
 
         if (!is_array($behavior)) {
@@ -71,7 +71,7 @@ class Config
         }
 
         # default or user defined images settings
-        $images = App::blog()->settings->themes->get(App::blog()->settings->system->theme . '_images');
+        $images = App::blog()->settings()->get('themes')->get(App::blog()->settings()->get('system')->get('theme') . '_images');
         $images = $images ? (unserialize($images) ?: []) : [];
 
         if (!is_array($images)) {
@@ -100,7 +100,7 @@ class Config
             $behavior['use-featuredMedia'] = 0;
         }
 
-        $stickers = App::blog()->settings->themes->get(App::blog()->settings->system->theme . '_stickers');
+        $stickers = App::blog()->settings()->get('themes')->get(App::blog()->settings()->get('system')->get('theme') . '_stickers');
         $stickers = $stickers ? (unserialize($stickers) ?: []) : [];
 
         $stickers_full = [];
@@ -146,7 +146,7 @@ class Config
         if (!empty($_POST)) {
             try {
                 $behavior = App::backend()->behavior ?? [];
-                $images   = App::backend()->images     ?? [];
+                $images   = App::backend()->images   ?? [];
 
                 // HTML
                 if (App::backend()->conf_tab === 'images') {
@@ -215,9 +215,9 @@ class Config
                     }
                     App::backend()->stickers = $stickers;
                 }
-                App::blog()->settings->themes->put(App::blog()->settings->system->theme . '_behavior', serialize(App::backend()->behavior));
-                App::blog()->settings->themes->put(App::blog()->settings->system->theme . '_images', serialize(App::backend()->images));
-                App::blog()->settings->themes->put(App::blog()->settings->system->theme . '_stickers', serialize(App::backend()->stickers));
+                App::blog()->settings()->get('themes')->put(App::blog()->settings()->get('system')->get('theme') . '_behavior', serialize(App::backend()->behavior));
+                App::blog()->settings()->get('themes')->put(App::blog()->settings()->get('system')->get('theme') . '_images', serialize(App::backend()->images));
+                App::blog()->settings()->get('themes')->put(App::blog()->settings()->get('system')->get('theme') . '_stickers', serialize(App::backend()->stickers));
 
                 // Blog refresh
                 App::blog()->triggerBlog();
@@ -297,7 +297,7 @@ class Config
                                                 ->width(240)
                                                 ->height(160),
                                         ]),
-                                        (new Para())->class('simplegrayscale-buttons')->items([
+                                        (new Para())->class('grayscale-buttons')->items([
                                             (new Button('default-image-selector', __('Change')))
                                                 ->type('button')
                                                 ->id('default-image-selector'),
@@ -315,8 +315,7 @@ class Config
                         (new Fieldset())
                             ->class('fieldset')
                             ->legend((new Legend(__('Random images'))))
-                            ->fields(array_map(function (int $i) {
-                                return (new Div())
+                            ->fields(array_map(fn (int $i) => (new Div())
                                     ->class('box theme')
                                     ->items([
                                         (new Para())->items([
@@ -327,7 +326,7 @@ class Config
                                                 ->width(240)
                                                 ->height(160),
                                         ]),
-                                        (new Para())->class('simplegrayscale-buttons')->items([
+                                        (new Para())->class('grayscale-buttons')->items([
                                             (new Button('random-image-' . $i . '-selector', __('Change')))
                                                 ->type('button')
                                                 ->id('random-image-' . $i . '-selector'),
@@ -340,8 +339,7 @@ class Config
                                             ->value(App::backend()->images['random-image-' . $i . '-url']),
                                         (new Hidden('random-image-' . $i . '-tb-url'))
                                             ->value(App::backend()->images['random-image-' . $i . '-tb-url']),
-                                    ]);
-                            }, range(0, 5))),
+                                    ]), range(0, 5))),
                         (new Para())->items([
                             (new Hidden('conf_tab'))
                                 ->value('images'),
@@ -385,8 +383,7 @@ class Config
                                             ]),
                                         ]),
                                         (new Tbody())->id('stickerslist')->items(
-                                            array_map(function ($i, $v) {
-                                                return (new Tr())
+                                            array_map(fn ($i, $v) => (new Tr())
                                                     ->class('line')
                                                     ->id('l_' . $i)
                                                     ->items([
@@ -414,8 +411,7 @@ class Config
                                                                 ->maxlength(255)
                                                                 ->value($v['url']),
                                                         ]),
-                                                    ]);
-                                            }, array_keys(App::backend()->stickers), App::backend()->stickers)
+                                                    ]), array_keys(App::backend()->stickers), App::backend()->stickers)
                                         ),
                                     ]),
                             ]),
@@ -433,7 +429,7 @@ class Config
             ])
         ->render();
 
-        App::backend()->page()->helpBlock('simplegrayscale');
+        App::backend()->page()->helpBlock('grayscale');
 
         // Legacy mode
         if (!App::backend()->standalone_config) {

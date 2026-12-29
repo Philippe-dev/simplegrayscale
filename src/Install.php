@@ -1,11 +1,11 @@
 <?php
+
 /**
  * @brief Simple Grayscale, a theme for Dotclear 2
  *
  * @package Dotclear
  * @subpackage Themes
  *
- * @author Philippe aka amalgame and contributors
  * @copyright GPL-2.0
  */
 declare(strict_types=1);
@@ -17,7 +17,7 @@ use Dotclear\Helper\Process\TraitProcess;
 class Install
 {
     use TraitProcess;
-    
+
     public static function init(): bool
     {
         return self::status(My::checkContext(My::INSTALL));
